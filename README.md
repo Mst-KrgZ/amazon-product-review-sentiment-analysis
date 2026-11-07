@@ -1,123 +1,88 @@
 # 💬 Amazon Product Review Sentiment Analysis
 
-### NLP-Based System for Understanding Customer Feedback
+**NLP-System, das Kundenrezensionen nicht nur in positiv und negativ einteilt, sondern
+auch den Grund für eine negative Bewertung benennt und die entscheidende Textstelle
+markiert.**
+
+🔗 **[Live-Demo öffnen](https://amazon-appuct-review-sentiment-analysis-jdrlrfa4eesoktbk2gwwgu.streamlit.app/)**
+· [Hugging Face Space](https://huggingface.co/spaces/mesut-karagoz/Amazon-Product-Review-Sentiment-Analysis)
+
+> Die Demo läuft auf einem kostenlosen Dienst und geht nach längerer Inaktivität in den
+> Ruhezustand. Der erste Aufruf kann deshalb einen Moment dauern.
 
 ---
 
-## 🚀 Business Impact
+## Worum es geht
 
-This project transforms raw customer reviews into **actionable sentiment insights** that support product and business decisions.
+Eine Sterne-Bewertung sagt, *dass* etwas nicht gestimmt hat. Für eine Entscheidung
+braucht es aber die Antwort auf die nächste Frage: **woran lag es?** Lag es am Versand,
+am Preis, an der Qualität?
 
-* 🧠 Automatically classify reviews (positive / negative)
-* 📊 Understand customer satisfaction trends
-* ⚠️ Identify potential product issues early
-* 🎯 Improve product quality and user experience
+Dieses Projekt beantwortet beides in einem Durchlauf:
 
-👉 Goal: **Turn unstructured text data into data-driven insights**
+1. **Stimmung** — positiv oder negativ, mit Konfidenzwert
+2. **Grund** — bei negativen Rezensionen die Kategorie: Versand und Lieferung,
+   Qualität und Leistung, Preis und Gegenwert oder Sonstiges
+3. **Beleg** — die Schlüsselphrasen aus dem Text, auf die sich die Einschätzung stützt
 
----
-
-## 🎯 Use Case
-
-This system is designed for:
-
-* 🛒 **E-commerce Managers** → monitor product feedback
-* 💬 **Customer Experience Teams** → detect negative signals
-* 📊 **Data Analysts** → analyze sentiment trends
-* 💰 **Business Teams** → improve decision making
-
-### Example
-
-Input:
-
-> “The product quality is amazing but delivery was slow.”
-
-Output:
-
-👉 Sentiment classification + insight
+Damit wird aus „114 negative Rezensionen“ die handlungsfähige Aussage „29 davon
+betreffen den Versand“.
 
 ---
 
-## 🧠 Project Overview
+## Verwendete Modelle
 
-This project uses **Natural Language Processing (NLP)** to classify product reviews based on sentiment.
+| Aufgabe | Modell |
+| --- | --- |
+| Stimmungsklassifikation | `fabriceyhc/bert-base-uncased-amazon_polarity` |
+| Grundklassifikation | `dnzblgn/Customer-Reviews-Classification` |
+| Belegphrasen | KeyBERT mit `all-MiniLM-L6-v2` |
 
-It combines:
-
-* Text preprocessing
-* Transformer-based sentiment classification
-* Structured output for analytics
-* Interactive Streamlit interface
-
-👉 Result: **Automated sentiment analysis system for e-commerce reviews**
+Alle drei laufen lokal über die Transformers-Bibliothek; es wird kein externer
+KI-Dienst aufgerufen.
 
 ---
 
-## ⚙️ Features
+## Die Anwendung
 
-* 💬 Text-based sentiment prediction
-* 🤖 Transformer-based model (BERT or similar)
-* ⚡ Real-time classification (Streamlit UI)
-* 📊 Dataset-level sentiment analysis
-* 📈 Insight generation from reviews
-* 🧩 Modular NLP pipeline
+Fünf Ansichten in einer Streamlit-Oberfläche:
 
----
+| Ansicht | Inhalt |
+| --- | --- |
+| **Overview** | Verteilung der Stimmungen, Kennzahlen, Plotly-Diagramme |
+| **Positive Analysis** | Was Kundinnen und Kunden loben, mit Belegphrasen |
+| **Negative Analysis** | Beschwerdegründe nach Kategorie — der Kern des Projekts |
+| **Review Search** | Volltextsuche und Filter über den gesamten Bestand |
+| **Project Summary** | Methodik und Grenzen der Analyse |
 
-## 🧬 Data Sources
-
-The system uses:
-
-* 📁 Product review text data
-* 📊 Preprocessed sentiment datasets
-
-Example files:
-
-* reviews.xlsx
-* reviews_with_sentiment_result.csv
-
-⚠️ **Note:**
-Data is partially masked / transformed for portfolio purposes.
+Zusätzlich lässt sich im Eingabefeld ein beliebiger eigener Text prüfen.
 
 ---
 
-## 🧪 Methodology
+## Datengrundlage
 
-### 1. Text Preprocessing
+`reviews_with_sentiment_reason_aspect.csv` — **574 ausgewertete Rezensionen**:
 
-* Cleaning
-* Tokenization
-* Normalization
+| Merkmal | Verteilung |
+| --- | --- |
+| positiv | 458 |
+| negativ | 116 |
+| davon Sonstiges | 59 |
+| davon Versand und Lieferung | 29 |
+| davon Preis und Gegenwert | 18 |
+| davon Qualität und Leistung | 10 |
 
-### 2. Model Inference
+Spalten: `review_text`, `sentiment`, `sentiment_score`, `reason_category`,
+`reason_score`, `evidence_aspects`, `evidence_phrases`.
 
-* Transformer-based classification
-* Probability-based output
-
-### 3. Post-processing
-
-* Label assignment (positive / negative)
-* Result aggregation
-
-### 4. Business Insights
-
-* Sentiment distribution
-* Trend analysis
+> Die Daten sind für Portfoliozwecke maskiert und teilweise synthetisch. Die
+> analytische Struktur bleibt dabei erhalten.
 
 ---
 
-## 📊 Example Workflow
+## Lokal starten
 
-1. User inputs review text
-2. Model processes text
-3. Sentiment prediction generated
-4. Result displayed in UI
-
----
-
-## 🛠️ Installation
-
-```bash id="sa_install"
+```bash
 git clone https://github.com/Mst-KrgZ/amazon-product-review-sentiment-analysis.git
 cd amazon-product-review-sentiment-analysis
 
@@ -125,47 +90,44 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
----
-
-## 📦 Requirements
-
-* Python 3.11
-* Pandas / NumPy
-* Transformers
-* Torch / TensorFlow
-* Streamlit
+Beim ersten Start werden die drei Modelle geladen (einmalig, einige hundert Megabyte).
 
 ---
 
-## 📂 Project Structure
+## Projektstruktur
 
-```text id="sa_structure"
+```text
 amazon-product-review-sentiment-analysis/
-
-├── app.py
+├── app.py                                    Streamlit-Anwendung, fünf Ansichten
 ├── requirements.txt
-├── README.md
-│
-├── data/
-│   ├── reviews.xlsx
-│   └── reviews_with_sentiment_result.csv
-│
-└── notebooks/
-    └── final_revize.ipynb (optional)
+├── reviews.xlsx                              Ausgangsdaten
+├── reviews_with_sentiment_reason_aspect.csv  ausgewertete Rezensionen
+└── README.md
 ```
 
 ---
 
-## 👨‍💻 Author
+## Grenzen der Analyse
 
-**Mesut Karagöz**
-Data Scientist
-
-🔗 GitHub: https://github.com/Mst-KrgZ
-🔗 LinkedIn: https://www.linkedin.com/in/mesut-karagoz-181733260/
+- Die Modelle sind auf englischsprachige Rezensionen trainiert; deutsche Texte liefern
+  unzuverlässige Ergebnisse.
+- Die Grundkategorien stammen aus einem vortrainierten Modell und sind nicht auf diesen
+  Datenbestand feinabgestimmt. Die Kategorie **Sonstiges** ist mit 59 von 116 negativen
+  Rezensionen die grösste — ein feinabgestimmtes Modell oder eine eigene Taxonomie
+  würde hier deutlich schärfer trennen.
+- Belegphrasen zeigen, worauf sich eine Einschätzung stützt. Sie sind eine Hilfe beim
+  Nachvollziehen, kein formaler Nachweis.
+- Der Bestand ist eine Stichprobe, keine repräsentative Erhebung. Die Zahlen
+  beschreiben diesen Datensatz, nicht den Markt.
+- Ironie und Sarkasmus werden regelmässig falsch eingeordnet. Das ist eine bekannte
+  Schwäche sentimentbasierter Verfahren und kein Fehler dieser Umsetzung.
 
 ---
 
-## ⚡ Final Note
+## Autor
 
-> This project demonstrates how NLP can be used to extract meaningful insights from customer feedback and support data-driven decision making in e-commerce.
+**Mesut Karagöz** — Data Analyst (IHK) | Business Intelligence | Data Scientist
+Neuwied, Rheinland-Pfalz
+
+[Portfolio](https://mesutkaragoez.de) · [GitHub](https://github.com/Mst-KrgZ) ·
+[LinkedIn](https://www.linkedin.com/in/mesut-karagoz/)
